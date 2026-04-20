@@ -1,0 +1,125 @@
+create database if not exists company_db;
+use company_db;
+
+--tabela
+create table departamento (
+    id int auto_increment primary key,
+    nome varchar (100),
+    cidade varchar(100),
+    gerente_id int
+);
+
+create table empregado (
+    id int auto_increment primary key,
+    nome varchar(100),
+    salario decimal(10,2),
+    departamento_id int,
+    foreign key (departamento_id) references departamento(id)
+);
+
+create table projeto (
+    id int auto_increment primary key,
+    nome varchar(100),
+    departamento_id int,
+    foreign key (departamento_id) references departamento(id)
+);
+
+create table departamento (
+    id int auto_increment primary key,
+    mome varchar (100),
+    cidade varchar (100),
+    gerente_id int
+);
+
+create table empregado (
+    id int auto_increment primary key,
+    nome varchar(100),
+    salario decimal(10,2),
+    departamento_id int,
+    foreign key (departamento_id) references departamento(id)
+);
+
+create table projeto(
+    id int auto_increment primary key,
+    nome varchar(100),
+    departamento_id int,
+    foreign key (departamento_id) references departamento(id)
+);
+
+create table depedente (
+    id int auto_increment primary key,
+    nome varchar(100),
+    empregado_id int,
+    foreign key (empregado_id) references empregado(id)
+);
+
+-- inserts
+
+insert into departamento  (nome, cidade)
+values
+('TI', 'Sao paulo'),
+('RH', 'Curitiba');
+
+insert into empregado (nome,salario, departamento_id)
+values
+('luiz', 1000, 1),
+('Gabriel', 3000, 1),
+('lucas', 2500, 2);
+
+update departamento set gerente_id = 1
+where id = 1;
+update departamento set gerente_id = 3
+where  id = 2;
+
+
+-- views
+
+create view vm_emp_por_departamento AS select d.nome, d.cidade,
+count(e.id) as total
+from departamento d
+join empregado e on e.departamento_id = d.id
+group by d.nome, d.cidade;
+
+
+create view vw_departamento_gerente as select d.nome as departamento,
+e.nome  as gerente from departamento d join empregado e on d.gerente_id =
+e.id;
+
+
+create view vw_emp_dependentes as selecte.nome, dep.nome as dependente
+from empregado e
+left join dependente dep on
+dep.empregado_id = e.id;
+
+
+-- permisao e usuarios
+
+create user 'gerente'@'localhost'
+identified by  '123'
+grant select on company_db.* to
+'gerente'@'localhost';
+
+-- triggers
+
+create table backup_empregado (
+    id int,
+    nome varchar(100)
+);
+
+delimiter //
+
+create trigger trg_backup_empregado
+before delete on empregado
+for each row
+begin
+     insert into backup_empregado (id, nome) values (OLD.id, OLD.nome);
+end //
+
+create trigger trg_aumento_salario
+before update on empregado
+for each row
+begin
+    set new.salario = new.salario * 1.10;
+end //
+
+delimiter;
